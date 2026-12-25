@@ -1,0 +1,16 @@
+{
+  "name": "अक्षरवेल — मोडी लिपी शिका",
+  "short_name": "अक्षरवेल",
+  "description": "मोडी लिपी शिका: अक्षरं, बाराखडी, गिरवा, खेळ आणि मोडी ⇄ देवनागरी रूपांतर",
+  "lang": "mr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6efe3",
+  "theme_color": "#f6efe3",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

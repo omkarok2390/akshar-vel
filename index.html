@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>अक्षरवेल</title>
+<meta name="description" content="मोडी लिपी शिका: अक्षरं, बाराखडी, गिरवा, खेळ आणि मोडी ⇄ देवनागरी रूपांतर">
+<meta name="theme-color" content="#f6efe3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16120d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="अक्षरवेल">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>अक्षरवेल</h1>
+  <div class="prog" id="prog" aria-live="polite"></div>
+</header>
+
+<main>
+  <!-- शिका -->
+  <section id="tab-learn" class="tab active" aria-label="शिका">
+    <div class="seg" role="tablist">
+      <button class="on" data-set="vowels">स्वर</button>
+      <button data-set="consonants">व्यंजन</button>
+      <button data-set="barakhadi">बाराखडी</button>
+    </div>
+    <p class="hint" id="learn-hint">अक्षरावर टॅप करा: मोठं अक्षर, उच्चार आणि गिरवण्याचा सराव.</p>
+    <div id="bk-pick" class="chips" hidden></div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <!-- गिरवा -->
+  <section id="tab-trace" class="tab" aria-label="गिरवा">
+    <div class="card trace-card">
+      <div class="trace-head">
+        <button class="icon" id="tr-prev" aria-label="मागचं अक्षर">‹</button>
+        <div class="trace-label"><span class="modi" id="tr-modi"></span><span id="tr-deva"></span></div>
+        <button class="icon" id="tr-next" aria-label="पुढचं अक्षर">›</button>
+      </div>
+      <canvas id="pad" aria-label="इथे बोटाने अक्षर गिरवा"></canvas>
+      <div class="result" id="tr-result" aria-live="polite">फिकट अक्षरावरून बोट फिरवा, मग "तपासा" दाबा.</div>
+      <div class="row">
+        <button class="btn ghost" id="tr-clear">पुसा</button>
+        <button class="btn ghost" id="tr-say">🔊 ऐका</button>
+        <button class="btn" id="tr-check">तपासा</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- खेळ -->
+  <section id="tab-quiz" class="tab" aria-label="खेळ">
+    <div class="stats">
+      <div><b id="st-streak">0</b><span>दिवसांची साखळी</span></div>
+      <div><b id="st-best">0</b><span>सर्वोत्तम गुण</span></div>
+    </div>
+    <div class="card quiz" id="quiz">
+      <div class="q-top"><span id="q-count"></span><span id="q-score"></span></div>
+      <div class="q-ask" id="q-ask"></div>
+      <div class="q-big" id="q-big"></div>
+      <div class="opts" id="q-opts"></div>
+      <button class="btn" id="q-start">खेळ सुरू करा</button>
+    </div>
+  </section>
+
+  <!-- रूपांतर -->
+  <section id="tab-convert" class="tab" aria-label="रूपांतर">
+    <div class="card">
+      <label for="cv-in" class="lbl">देवनागरी किंवा मोडीत लिहा</label>
+      <textarea id="cv-in" rows="3" placeholder="उदा. श्रीगणेशाय नमः"></textarea>
+      <div class="lbl" id="cv-dir">मोडीत</div>
+      <div class="out" id="cv-out" lang="mr-Modi"></div>
+      <div class="row">
+        <button class="btn ghost" id="cv-copy">कॉपी</button>
+        <button class="btn" id="cv-img">नावाचं चित्र</button>
+      </div>
+    </div>
+    <div class="card" id="img-card" hidden>
+      <canvas id="share-cv" width="1080" height="1080" aria-label="मोडीतलं नाव, चित्र"></canvas>
+      <div class="row">
+        <button class="btn" id="img-share">WhatsApp / शेअर</button>
+      </div>
+      <p class="hint">iPhone: "Save Image" ने फोटोत save करा. WhatsApp मध्ये 😊 → स्टिकर → "Create" ने याचा स्टिकरही बनवता येतो.</p>
+    </div>
+  </section>
+</main>
+
+<!-- letter sheet -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sh-deva">
+    <button class="icon close" id="sh-close" aria-label="बंद करा">✕</button>
+    <div class="sh-modi modi" id="sh-modi"></div>
+    <div class="sh-deva" id="sh-deva"></div>
+    <div class="row">
+      <button class="btn ghost" id="sh-say">🔊 ऐका</button>
+      <button class="btn" id="sh-trace">✍️ गिरवा</button>
+    </div>
+  </div>
+</div>
+
+<nav class="bar">
+  <button class="on" data-tab="learn"><span>📜</span>शिका</button>
+  <button data-tab="trace"><span>✍️</span>गिरवा</button>
+  <button data-tab="quiz"><span>🎯</span>खेळ</button>
+  <button data-tab="convert"><span>🔄</span>रूपांतर</button>
+</nav>
+
+<script src="modi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
