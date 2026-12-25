@@ -131,3 +131,7 @@ canvas, .bar, .seg, .cell, .opts button { -webkit-user-select: none; user-select
 /* Press-and-hold must not select text or open the copy menu; only typing boxes stay selectable */
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 textarea, input { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
+/* no focus ring after a tap (Android WebView); keyboard users still get one */
+button:focus { outline: none; }
+button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }

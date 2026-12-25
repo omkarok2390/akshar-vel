@@ -1,0 +1,13 @@
+{
+  "name": "akshar-vel-native",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "copy-web": "rm -rf www && mkdir www && cp -r ../index.html ../style.css ../app.js ../modi.js ../sw.js ../manifest.webmanifest ../icons ../fonts ../audio www/"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/cli": "6.2.1",
+    "@capacitor/core": "6.2.1"
+  }
+}

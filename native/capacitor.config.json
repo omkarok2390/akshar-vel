@@ -1,0 +1,6 @@
+{
+  "appId": "com.omkar.aksharvel",
+  "appName": "अक्षरवेल",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f6efe3" }
+}
