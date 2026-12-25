@@ -116,3 +116,27 @@ textarea { width: 100%; border: 1px solid var(--line); background: var(--tile); 
 .bar button span { font-size: 21px; filter: grayscale(1); opacity: .7; }
 .bar button.on { color: var(--acc); font-weight: 700; }
 .bar button.on span { filter: none; opacity: 1; }
+
+/* माझं अक्षर */
+#mine-seg { margin-bottom: 12px; }
+.w-label { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+.w-label b { font-size: 30px; }
+.w-label span { font-size: 12px; color: var(--muted); }
+#wpad { width: 100%; aspect-ratio: 1.6 / 1.4; display: block; border-radius: 16px; background: var(--tile); touch-action: none; }
+.row.small .btn { padding: 9px 6px; font-size: 15px; }
+#w-model[aria-pressed="false"] { opacity: .55; }
+.btn.wide { width: 100%; margin-top: 10px; }
+.wg h3 { font-size: 15px; margin: 16px 2px 8px; color: var(--muted); font-weight: 600; }
+.wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.wcell { position: relative; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 0; height: 56px;
+  display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--muted); }
+.wcell canvas { width: 100%; height: 100%; display: block; }
+.wcell.cur { outline: 2px solid var(--acc); outline-offset: 1px; }
+.wcell.opt::after { content: ""; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
+.wcell.has::after { content: none; }
+.inks { margin: 10px 0; }
+.inks button { width: 30px; height: 30px; min-width: 0; padding: 0; border-radius: 50%; background: var(--sw); border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--line); }
+.inks button.on { box-shadow: 0 0 0 2px var(--acc); background: var(--sw); }
+#u-prev { width: 100%; display: block; border-radius: 14px; background: #fffdf8; }
+.inp { width: 100%; border: 1px solid var(--line); background: var(--tile); color: var(--ink); border-radius: 12px; padding: 10px 12px; font: 18px "PS", sans-serif; }
+.bar button { font-size: 11px; }

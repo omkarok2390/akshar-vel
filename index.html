@@ -88,6 +88,75 @@
       <p class="hint">iPhone: "Save Image" ने फोटोत save करा. WhatsApp मध्ये 😊 → स्टिकर → "Create" ने याचा स्टिकरही बनवता येतो.</p>
     </div>
   </section>
+
+  <!-- माझं अक्षर -->
+  <section id="tab-mine" class="tab" aria-label="माझं अक्षर">
+    <div class="seg" id="mine-seg" role="tablist">
+      <button class="on" data-view="write">लिहा</button>
+      <button data-view="use">वापरा</button>
+      <button data-view="font">Font</button>
+    </div>
+
+    <div id="mv-write">
+      <div class="card">
+        <div class="trace-head">
+          <button class="icon" id="w-prev" aria-label="मागचं">‹</button>
+          <div class="w-label"><b id="w-char"></b><span id="w-note"></span></div>
+          <button class="icon" id="w-next" aria-label="पुढचं">›</button>
+        </div>
+        <canvas id="wpad" aria-label="इथे तुमच्या अक्षरात लिहा"></canvas>
+        <div class="row small">
+          <button class="btn ghost" id="w-undo">↶ मागे</button>
+          <button class="btn ghost" id="w-clear">पुसा</button>
+          <button class="btn ghost" id="w-model" aria-pressed="true">नमुना</button>
+        </div>
+        <button class="btn wide" id="w-save">जतन करा, पुढे →</button>
+      </div>
+      <div class="hint" id="w-prog"></div>
+      <div id="w-groups"></div>
+    </div>
+
+    <div id="mv-use" hidden>
+      <div class="card">
+        <label for="u-in" class="lbl">इथे लिहा, तुमच्या अक्षरात दिसेल</label>
+        <textarea id="u-in" rows="2" placeholder="उदा. शुभ सकाळ"></textarea>
+        <div class="chips inks" id="u-ink">
+          <button class="on" data-c="#2b2118" style="--sw:#2b2118" aria-label="काळी शाई"></button>
+          <button data-c="#1d4ed8" style="--sw:#1d4ed8" aria-label="निळी शाई"></button>
+          <button data-c="#b91c1c" style="--sw:#b91c1c" aria-label="लाल शाई"></button>
+          <button data-c="#c2410c" style="--sw:#c2410c" aria-label="केशरी शाई"></button>
+          <button data-c="#15803d" style="--sw:#15803d" aria-label="हिरवी शाई"></button>
+        </div>
+        <canvas id="u-prev" aria-label="तुमच्या अक्षरातला मजकूर"></canvas>
+        <p class="hint" id="u-miss"></p>
+        <div class="row">
+          <button class="btn ghost" id="u-sticker">स्टिकर</button>
+          <button class="btn" id="u-image">चित्र शेअर</button>
+        </div>
+        <p class="hint">स्टिकर = मागे पारदर्शक चित्र. WhatsApp मध्ये 😊 → स्टिकर → "Create" ने ते निवडा.</p>
+      </div>
+    </div>
+
+    <div id="mv-font" hidden>
+      <div class="card">
+        <label for="f-name" class="lbl">Font चं नाव</label>
+        <input id="f-name" class="inp" value="Maza Akshar" maxlength="30">
+        <button class="btn wide" id="f-build">Font बनवा (.ttf)</button>
+        <div class="out deva" id="f-test" hidden></div>
+        <p class="hint" id="f-msg"></p>
+        <p class="hint">हा font कॉम्प्युटरवर install करून Word, Canva, Photoshop मध्ये वापरता येतो. iPhone वर पूर्ण फोनचा font बदलता येत नाही. जोडाक्षरं (क्ष, द्ध…) सध्या पाय मोडून (्) दिसतील.</p>
+      </div>
+      <div class="card">
+        <div class="lbl">बॅकअप</div>
+        <p class="hint">तुमची अक्षरं फक्त या फोनमध्ये आहेत. फोन बदलला तर कामी येईल म्हणून बॅकअप फाइल ठेवा.</p>
+        <div class="row">
+          <button class="btn ghost" id="b-save">बॅकअप घ्या</button>
+          <button class="btn ghost" id="b-load">परत आणा</button>
+        </div>
+        <input type="file" id="b-file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- letter sheet -->
@@ -108,9 +177,12 @@
   <button data-tab="trace"><span>✍️</span>गिरवा</button>
   <button data-tab="quiz"><span>🎯</span>खेळ</button>
   <button data-tab="convert"><span>🔄</span>रूपांतर</button>
+  <button data-tab="mine"><span>🖋️</span>माझं अक्षर</button>
 </nav>
 
 <script src="modi.js"></script>
+<script src="hand.js"></script>
 <script src="app.js"></script>
+<script src="mine.js"></script>
 </body>
 </html>
