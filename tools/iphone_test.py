@@ -55,7 +55,7 @@ with sync_playwright() as p:
         reqs = pg.evaluate("performance.getEntriesByType('resource').map(e => e.name).filter(n => n.includes('/audio/'))")
         check('ऐका fetches the Marathi clip for मा', any(u.endswith('/audio/092e-093e.mp3') for u in reqs), str(reqs[-2:]))
         pg.go_back(); pg.wait_for_timeout(300)
-        check('back button closes the card, stays in app', pg.locator('#sheet').is_hidden() and 'localhost' in pg.url)
+        check('back button closes the card, stays in app', pg.locator('#sheet').is_hidden() and pg.url.startswith(URL))
         pg.locator('#grid .cell').nth(1).tap(); pg.wait_for_timeout(200)
         sel = pg.evaluate("[getComputedStyle(document.body).webkitUserSelect || getComputedStyle(document.body).userSelect, getComputedStyle(document.querySelector('#cv-in')).webkitUserSelect || getComputedStyle(document.querySelector('#cv-in')).userSelect]")
         check('press-and-hold cannot select page text, input boxes can', sel[0] == 'none' and sel[1] != 'none', str(sel))
