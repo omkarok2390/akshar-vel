@@ -7,8 +7,6 @@
 
 एकदा उघडल्यावर इंटरनेटशिवाय चालतं. सगळं फोनमध्येच राहतं.
 
-**गिरवा:** "▶ कसं लिहायचं" अक्षराचा लेखन-क्रम दाखवतं: आधी शिरोरेखा, मग कमीत कमी वेळा हात उचलून अक्षर (मोडी जलद लिहिण्याची पद्धत). क्रम अक्षराच्या आकारावरून आपोआप काढला जातो (`strokes.js`).
-
 **ऐका:** स्पष्ट मराठी आवाजातल्या ४४५ क्लिप्स (`audio/`, `tools/make_audio.py`, Microsoft "Aarohi" आवाज). इंटरनेट नसेल आणि क्लिप आधी ऐकली नसेल तर फोनचा आवाज.
 
-चाचणी: `node tools/test_modi.js`, `node tools/test_strokes.js`, iPhone engine: `python tools/iphone_test.py http://localhost:8802/ OUT`
+चाचणी: `node tools/test_modi.js`, iPhone engine: `python tools/iphone_test.py http://localhost:8802/ OUT`

@@ -126,7 +126,7 @@
   $('#sh-trace').addEventListener('click', () => {
     const i = ALL.indexOf(sheetLetter);
     trList = i >= 0 ? ALL : [sheetLetter, ...ALL]; trIdx = i >= 0 ? i : 0;
-    closeSheet(); showTab('trace'); setTrace(true);
+    closeSheet(); showTab('trace'); setTrace();
   });
 
   // ---------- गिरवा (tracing) ----------
@@ -153,103 +153,22 @@
     W = r.width; const dpr = window.devicePixelRatio || 1;
     pad.width = W * dpr; pad.height = W * dpr; px.setTransform(dpr, 0, 0, dpr, 0, 0); drawPad();
   };
-  // ---- writing-order demo (नमुना): headline first, then the letter with as few pen lifts as possible ----
-  const MODEL_N = 200, modelCache = new Map();
-  const modelFor = (text) => {
-    if (modelCache.has(text)) return modelCache.get(text);
-    const c = document.createElement('canvas'); c.width = c.height = MODEL_N;
-    const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#000';
-    glyph(x, text, MODEL_N, 'fill');
-    const d = x.getImageData(0, 0, MODEL_N, MODEL_N).data, ink = new Uint8Array(MODEL_N * MODEL_N);
-    for (let i = 0; i < ink.length; i++) ink[i] = d[i * 4 + 3] > 110 ? 1 : 0;
-    const m = Strokes.order(ink, MODEL_N, MODEL_N).map((s) => ({ head: s.head, pts: s.pts.map(([a, b]) => [a / MODEL_N, b / MODEL_N]) }));
-    if (document.fonts.check('40px Modi', text)) modelCache.set(text, m); // don't cache before the font is ready
-    return m;
-  };
-  const segLen = (p) => p.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : s), 0);
-  let demo = null; // {model, t0, speed, raf}
-  let slow = false;
-  const LIFT = 0.45; // seconds of "pen up" between strokes
-  const demoTimes = (model, speed) => {
-    let t = 0.25; return model.map((s) => { const a = t, d = Math.max(0.18, segLen(s.pts) / speed); t = a + d + LIFT; return { a, d }; });
-  };
-  const drawDemo = (now) => {
-    if (!demo) return;
-    const el = (now - demo.t0) / 1000, { model, times } = demo;
-    px.save(); px.lineCap = 'round'; px.lineJoin = 'round';
-    let pen = null, lifting = -1; const badges = [];
-    model.forEach((s, i) => {
-      const { a, d } = times[i]; if (el < a) { if (i > 0 && el >= times[i - 1].a + times[i - 1].d) lifting = i; return; }
-      const f = Math.min(1, (el - a) / d), total = segLen(s.pts);
-      let need = total * f, out = [s.pts[0]];
-      for (let k = 1; k < s.pts.length && need > 0; k++) {
-        const p = s.pts[k - 1], q = s.pts[k], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
-        if (L <= need) { out.push(q); need -= L; } else { const r = need / L; out.push([p[0] + (q[0] - p[0]) * r, p[1] + (q[1] - p[1]) * r]); need = 0; }
-      }
-      px.strokeStyle = s.head ? css('--ok') : css('--acc'); px.lineWidth = W * 0.05; px.globalAlpha = 0.9;
-      px.beginPath(); out.forEach(([x, y], k) => (k ? px.lineTo(x * W, y * W) : px.moveTo(x * W, y * W))); px.stroke();
-      if (f < 1) pen = out[out.length - 1];
-      // number at the start of each line: ① शिरोरेखा, then ②, ③…
-      const r = W * 0.04; let bx = s.pts[0][0] * W, by = s.pts[0][1] * W - r * 1.6;
-      while (badges.some(([x, y]) => Math.hypot(x - bx, y - by) < r * 2.1)) bx += r * 2.2; // don't cover an earlier number
-      badges.push([bx, by]);
-      px.globalAlpha = 1; px.fillStyle = s.head ? css('--ok') : css('--acc');
-      px.beginPath(); px.arc(bx, by, r, 0, Math.PI * 2); px.fill();
-      px.fillStyle = '#fff'; px.font = `bold ${r * 1.3}px "PS", sans-serif`; px.textAlign = 'center'; px.textBaseline = 'middle';
-      px.fillText(devaNum(i + 1), bx, by + 1);
-    });
-    if (pen) { px.fillStyle = css('--ink'); px.beginPath(); px.arc(pen[0] * W, pen[1] * W, W * 0.028, 0, Math.PI * 2); px.fill(); }
-    if (lifting > 0) {
-      px.fillStyle = css('--ink'); px.globalAlpha = 0.85; px.font = `bold ${W * 0.06}px "PS", sans-serif`; px.textAlign = 'center'; px.textBaseline = 'top';
-      px.fillText('✋ हात उचला', W / 2, W * 0.02);
-    }
-    px.restore();
-    const end = times[times.length - 1];
-    if (demo.raf) cancelAnimationFrame(demo.raf);
-    if (end && el < end.a + end.d + 0.1) demo.raf = requestAnimationFrame((t) => { drawPad(t); });
-    else demo.done = true;
-  };
-  const stopDemo = () => { if (demo && demo.raf) cancelAnimationFrame(demo.raf); demo = null; };
-  const playDemo = async () => {
-    stopDemo();
-    await document.fonts.load('40px Modi', toM('क'));
-    const model = modelFor(toM(trList[trIdx]));
-    if (!model.length) return;
-    const speed = slow ? 0.35 : 0.9; // box widths per second; fast = how Modi is written
-    demo = { model, times: demoTimes(model, speed), t0: performance.now() };
-    strokes = []; drawPad(performance.now());
-  };
-  const renderTip = () => {
-    const model = modelCache.get(toM(trList[trIdx])) || (document.fonts.check('40px Modi', toM('क')) ? modelFor(toM(trList[trIdx])) : null);
-    if (!model) { $('#tr-tip').textContent = ''; return; }
-    const head = model.some((s) => s.head), body = model.length - (head ? 1 : 0);
-    $('#tr-tip').textContent = (head ? '① आधी शिरोरेखा, डावीकडून उजवीकडे. ' : '') +
-      (body <= 1 ? 'मग हात न उचलता संपूर्ण अक्षर.' : `मग अक्षर ${devaNum(body)} भागांत (मध्ये ${devaNum(body - 1)} वेळा हात उचला).`);
-  };
-
-  const drawPad = (now) => {
+  const drawPad = () => {
     px.clearRect(0, 0, W, W);
     px.fillStyle = css('--muted'); px.globalAlpha = 0.28;
     glyph(px, toM(trList[trIdx]), W, 'fill');
     px.globalAlpha = 1;
-    if (demo) drawDemo(typeof now === 'number' ? now : performance.now());
     px.strokeStyle = css('--acc'); px.lineWidth = W * 0.045; px.lineCap = 'round'; px.lineJoin = 'round';
     for (const s of strokes) { px.beginPath(); s.forEach((p, i) => (i ? px.lineTo(p[0] * W, p[1] * W) : px.moveTo(p[0] * W, p[1] * W))); if (s.length === 1) px.lineTo(s[0][0] * W + .1, s[0][1] * W); px.stroke(); }
   };
-  const setTrace = (autoplay) => {
+  const setTrace = () => {
     const l = trList[trIdx];
-    stopDemo();
     $('#tr-modi').textContent = toM(l); $('#tr-deva').textContent = l;
-    strokes = []; const r = $('#tr-result'); r.className = 'result'; r.textContent = 'आधी "▶ कसं लिहायचं" पाहा, मग फिकट अक्षरावरून बोट फिरवा आणि "तपासा" दाबा.';
-    drawPad(); renderTip();
-    if (autoplay) playDemo();
+    strokes = []; const r = $('#tr-result'); r.className = 'result'; r.textContent = 'फिकट अक्षरावरून बोट फिरवा, मग "तपासा" दाबा.';
+    drawPad();
   };
   const pt = (e) => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
-  pad.addEventListener('pointerdown', (e) => { stopDemo(); pad.setPointerCapture(e.pointerId); cur = [pt(e)]; strokes.push(cur); drawPad(); });
-  $('#tr-demo').addEventListener('click', playDemo);
-  $('#tr-speed').addEventListener('click', () => {
-    slow = !slow; const b = $('#tr-speed'); b.setAttribute('aria-pressed', String(slow)); b.textContent = slow ? '🐇 जलद' : '🐢 हळू'; playDemo();
-  });
+  pad.addEventListener('pointerdown', (e) => { pad.setPointerCapture(e.pointerId); cur = [pt(e)]; strokes.push(cur); drawPad(); });
   pad.addEventListener('pointermove', (e) => { if (cur) { cur.push(pt(e)); drawPad(); } });
   const end = () => { cur = null; };
   pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
@@ -276,18 +195,14 @@
     const r = $('#tr-result');
     if (!strokes.length) { r.className = 'result bad'; r.textContent = 'आधी अक्षर गिरवा.'; return; }
     const s = Math.round(score() * 100);
-    // fast Modi = few pen lifts: compare with the model
-    const model = modelCache.get(toM(trList[trIdx]));
-    const extra = model && strokes.length > model.length + 1
-      ? ` नमुन्यात ${devaNum(model.length)} वेळा लिहिलं, तुम्ही ${devaNum(strokes.length)} वेळा. कमी वेळा हात उचलून लिहा.` : '';
-    if (s >= 70) { r.className = 'result ok'; r.textContent = `छान! ${devaNum(s)}% बरोबर ✅${extra}`; learn(trList[trIdx]); }
-    else if (s >= 45) { r.className = 'result bad'; r.textContent = `जवळ आलात (${devaNum(s)}%). पूर्ण अक्षर गिरवा.${extra}`; }
-    else { r.className = 'result bad'; r.textContent = `पुन्हा करा (${devaNum(s)}%). "▶ कसं लिहायचं" पाहून फिकट रेषेवरूनच बोट फिरवा.`; }
+    if (s >= 70) { r.className = 'result ok'; r.textContent = `छान! ${devaNum(s)}% बरोबर ✅`; learn(trList[trIdx]); }
+    else if (s >= 45) { r.className = 'result bad'; r.textContent = `जवळ आलात (${devaNum(s)}%). पूर्ण अक्षर गिरवा.`; }
+    else { r.className = 'result bad'; r.textContent = `पुन्हा करा (${devaNum(s)}%). फिकट रेषेवरूनच बोट फिरवा.`; }
   });
-  $('#tr-clear').addEventListener('click', () => setTrace(false));
+  $('#tr-clear').addEventListener('click', () => setTrace());
   $('#tr-say').addEventListener('click', () => say(trList[trIdx]));
-  $('#tr-prev').addEventListener('click', () => { trIdx = (trIdx - 1 + trList.length) % trList.length; setTrace(true); });
-  $('#tr-next').addEventListener('click', () => { trIdx = (trIdx + 1) % trList.length; setTrace(true); });
+  $('#tr-prev').addEventListener('click', () => { trIdx = (trIdx - 1 + trList.length) % trList.length; setTrace(); });
+  $('#tr-next').addEventListener('click', () => { trIdx = (trIdx + 1) % trList.length; setTrace(); });
   window.addEventListener('resize', () => { if ($('#tab-trace').classList.contains('active')) sizePad(); });
 
   // ---------- खेळ (quiz) ----------
@@ -397,7 +312,7 @@
 
   // ---------- start ----------
   renderProg(); renderGrid(); renderStats(); runConvert();
-  document.fonts.load('40px Modi', toM('क')).then(() => { renderTip(); if ($('#tab-trace').classList.contains('active')) drawPad(); });
+  document.fonts.load('40px Modi', toM('क')).then(() => { if ($('#tab-trace').classList.contains('active')) drawPad(); });
   if (window.matchMedia) {
     const mq = matchMedia('(prefers-color-scheme: dark)');
     const redraw = () => { if ($('#tab-trace').classList.contains('active')) drawPad(); };
