@@ -23,8 +23,20 @@
 </header>
 
 <main>
+  <!-- धडे -->
+  <section id="tab-path" class="tab active" aria-label="धडे">
+    <div class="stats">
+      <div><b id="pa-done">0</b><span>पूर्ण धडे</span></div>
+      <div><b id="pa-stars">0</b><span>मिळालेले ★</span></div>
+    </div>
+    <button class="btn review" id="pa-review" hidden>🔁 आजची उजळणी · <span id="pa-review-n"></span></button>
+    <button class="btn go" id="pa-go">पुढे शिका: <span id="pa-go-l"></span></button>
+    <p class="hint">प्रत्येक अक्षर: पाहा-ऐका → गिरवा → ठिपक्यांवरून → आठवून लिहा → ओळखा. पूर्ण झालं की पुढचं उघडतं.</p>
+    <div id="pa-units"></div>
+  </section>
+
   <!-- शिका -->
-  <section id="tab-learn" class="tab active" aria-label="शिका">
+  <section id="tab-learn" class="tab" aria-label="शिका">
     <div class="seg" role="tablist">
       <button class="on" data-set="vowels" aria-selected="true">स्वर</button>
       <button data-set="consonants" aria-selected="false">व्यंजन</button>
@@ -104,8 +116,39 @@
   </div>
 </div>
 
+<!-- one lesson -->
+<div class="lesson" id="lesson" hidden>
+  <div class="ls-top">
+    <button class="icon close-l" id="ls-close" aria-label="धडा बंद करा">✕</button>
+    <div class="lbar"><i id="ls-bar"></i></div>
+  </div>
+  <div class="ls-body">
+    <h2 id="ls-title"></h2>
+    <div id="ls-ask" class="ls-ask" hidden><div id="ls-q"></div><div id="ls-qbig" class="q-big"></div></div>
+    <div id="ls-show" class="ls-show" hidden>
+      <div class="sh-modi modi" id="ls-smodi"></div>
+      <div class="sh-deva" id="ls-sdeva"></div>
+      <div class="ls-ex" id="ls-sex"></div>
+    </div>
+    <div id="ls-padw" class="ls-padw" hidden><canvas id="lpad" aria-label="इथे बोटाने लिहा"></canvas></div>
+    <div id="ls-opts" class="opts" hidden></div>
+    <div id="ls-done" class="ls-done" hidden>
+      <div class="sh-modi" id="ls-dbig"></div>
+      <div class="ls-stars" id="ls-dstars"></div>
+      <p id="ls-dmsg"></p>
+    </div>
+    <div class="result" id="ls-res" aria-live="polite"></div>
+    <div class="row">
+      <button class="btn ghost" id="ls-a"></button>
+      <button class="btn ghost" id="ls-b"></button>
+      <button class="btn" id="ls-c"></button>
+    </div>
+  </div>
+</div>
+
 <nav class="bar">
-  <button class="on" data-tab="learn"><span>📜</span>शिका</button>
+  <button class="on" data-tab="path"><span>🪜</span>धडे</button>
+  <button data-tab="learn"><span>📜</span>शिका</button>
   <button data-tab="trace"><span>✍️</span>गिरवा</button>
   <button data-tab="quiz"><span>🎯</span>खेळ</button>
   <button data-tab="convert"><span>🔄</span>रूपांतर</button>

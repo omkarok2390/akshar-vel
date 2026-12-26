@@ -1,4 +1,4 @@
-# Makes the "ऐका" clips: every letter (with its example word) and every बाराखडी syllable,
+# Makes the "ऐका" clips: every letter (with its example word), every बाराखडी syllable and the धडे words,
 # in a clear Marathi voice (Microsoft "Aarohi", via the edge-tts package).
 # Usage: python tools/make_audio.py   (needs: pip install edge-tts; internet)
 import asyncio, os, re, json
@@ -17,6 +17,9 @@ for l in VOWELS + CONS:
 for c in CONS:
     for m in SIGNS + ['ं', 'ः']:
         jobs[c + m] = c + m
+# words of the धडे path ('w:कमळ' in app.js)
+for w in re.findall(r"'w:([^']+)'", src):
+    jobs[w] = w
 async def one(sem, text, words):
     path = os.path.join(OUT, key(text) + '.mp3')
     if os.path.exists(path) and os.path.getsize(path) > 1000: return

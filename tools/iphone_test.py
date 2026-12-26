@@ -16,6 +16,8 @@ TRACE = r"""
   if(ink&&!on){fire('pointerdown',xx,yy);on=true;} else if(ink&&on){fire('pointermove',xx,yy);} else if(!ink&&on){fire('pointerup',xx,yy);on=false;} } if(on)fire('pointerup',N-1,yy); }
  document.querySelector('#tr-check').click(); return document.querySelector('#tr-result').textContent; }"""
 
+LTRACE = TRACE.replace("'#pad'", "'#lpad'").replace("document.querySelector('#tr-check').click(); return document.querySelector('#tr-result').textContent;", "document.querySelector('#ls-c').click(); return document.querySelector('#ls-res').textContent;")
+
 with sync_playwright() as p:
     ENG = os.environ.get('ENG', 'webkit')
     b = p.chromium.launch(executable_path='/usr/bin/chromium-browser') if ENG == 'chromium' else p.webkit.launch()
@@ -33,10 +35,40 @@ with sync_playwright() as p:
         check(f'{tag}: 13 vowel cells', pg.locator('#grid .cell').count() == 13)
         pg.screenshot(path=f'{OUT}/{tag}-1-learn.png')
         if scheme == 'dark':
-            for i, name in enumerate(['learn', 'trace', 'quiz', 'convert']):
+            for i, name in enumerate(['path', 'learn', 'trace', 'quiz', 'convert']):
                 pg.locator(f'.bar [data-tab={name}]').tap(); pg.wait_for_timeout(300)
                 pg.screenshot(path=f'{OUT}/dark-{i}-{name}.png')
             check(f'{tag}: errors', not errs, '; '.join(errs[:3])); ctx.close(); continue
+        # धडे: the learning path opens first
+        check('path tab is the first screen', pg.locator('#tab-path').is_visible())
+        check('65 path steps', pg.locator('#pa-units .node').count() == 65)
+        check('only the first step is open', pg.locator('#pa-units .node.cur').count() == 1 and pg.locator('#pa-units .node.lock').count() == 64)
+        pg.locator('#pa-units .node.lock').first.tap(); pg.wait_for_timeout(200)
+        check('locked step says finish the earlier one', '🔒' in (pg.locator('#flash').text_content() or ''))
+        pg.screenshot(path=f'{OUT}/light-0-path.png')
+        pg.locator('#pa-go').tap(); pg.wait_for_timeout(300)
+        check('lesson opens with अ', pg.locator('#lesson').is_visible() and pg.locator('#ls-sdeva').text_content() == 'अ')
+        pg.screenshot(path=f'{OUT}/light-0b-intro.png')
+        pg.locator('#ls-c').tap(); pg.wait_for_timeout(300)
+        res = pg.evaluate(LTRACE); check('lesson trace 1 passes', '✅' in res, res); pg.wait_for_timeout(1100)
+        res = pg.evaluate(LTRACE); check('lesson trace 2 passes', '✅' in res, res); pg.wait_for_timeout(1100)
+        check('dots step', 'ठिपक्यां' in pg.locator('#ls-title').text_content())
+        pg.screenshot(path=f'{OUT}/light-0c-dots.png')
+        res = pg.evaluate(LTRACE); check('dots step passes', '✅' in res, res); pg.wait_for_timeout(1100)
+        check('memory step has a blank slate', 'आठवून' in pg.locator('#ls-title').text_content())
+        pg.locator('#ls-c').tap(); check('memory: empty check asks to write', 'आधी' in pg.locator('#ls-res').text_content())
+        pg.locator('#ls-b').tap(); pg.wait_for_timeout(100)
+        res = pg.evaluate(LTRACE); check('memory with help passes', '✅' in res, res); pg.wait_for_timeout(1100)
+        for i in range(2):
+            pg.locator('#ls-opts button[data-o="अ"]').tap(); pg.wait_for_timeout(1000)
+        check('lesson done screen', 'शाब्बास' in pg.locator('#ls-title').text_content(), pg.locator('#ls-title').text_content())
+        pg.screenshot(path=f'{OUT}/light-0d-done.png')
+        pg.locator('#ls-c').tap(); pg.wait_for_timeout(300)
+        check('next lesson button opens आ', pg.locator('#ls-sdeva').text_content() == 'आ')
+        pg.go_back(); pg.wait_for_timeout(300)
+        check('back button closes the lesson, stays in app', pg.locator('#lesson').is_hidden() and pg.url.startswith(URL))
+        check('path shows 1 step done', pg.locator('#pa-done').text_content() == '१/६५', pg.locator('#pa-done').text_content())
+        pg.locator('.bar [data-tab=learn]').tap(); pg.wait_for_timeout(200)
         # learn: consonants + barakhadi + sheet
         pg.locator('.seg [data-set=consonants]').tap(); check('consonant cells 36', pg.locator('#grid .cell').count() == 36)
         pg.locator('.seg [data-set=barakhadi]').tap(); pg.locator('#bk-pick button', has_text='म').first.tap()
@@ -62,7 +94,7 @@ with sync_playwright() as p:
         pg.locator('#sh-trace').tap(); pg.wait_for_timeout(400)
         check('trace tab shows मा', pg.locator('#tr-deva').text_content() == 'मा')
         res = pg.evaluate(TRACE); check('full trace passes', '✅' in res, res)
-        check('progress not above total after barakhadi', pg.locator('#prog').text_content().startswith('शिकलेली अक्षरं ०/'), pg.locator('#prog').text_content())
+        check('progress not above total after barakhadi', pg.locator('#prog').text_content().startswith('शिकलेली अक्षरं १/'), pg.locator('#prog').text_content())
         pg.locator('#tr-clear').tap(); pg.locator('#tr-check').tap()
         check('empty check asks to trace', 'आधी' in pg.locator('#tr-result').text_content())
         pg.locator('#tr-next').tap(); res = pg.evaluate(TRACE); check('trace next letter + learn', '✅' in res, res)

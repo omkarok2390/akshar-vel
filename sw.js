@@ -1,5 +1,5 @@
 /* Offline: cache every app file on first visit. Bump VERSION on every release. */
-const VERSION = 'akv-v11';
+const VERSION = 'akv-v12';
 const FILES = ['./', './index.html', './style.css', './app.js', './modi.js', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './fonts/NotoSansModi-Regular.ttf', './fonts/kp-deva-400.woff', './fonts/kp-deva-700.woff', './fonts/kp-latin-400.woff', './fonts/kp-latin-700.woff'];
