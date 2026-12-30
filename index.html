@@ -18,30 +18,19 @@
 </head>
 <body>
 <header class="top">
-  <h1>अक्षरवेल</h1>
-  <div class="prog" id="prog" aria-live="polite"></div>
+  <h1><span class="leaf">🌿</span>अक्षरवेल</h1>
+  <button class="prog" id="prog" aria-live="polite" aria-label="प्रगती"></button>
 </header>
 
 <main>
-  <!-- धडे -->
-  <section id="tab-path" class="tab active" aria-label="धडे">
-    <div class="stats">
-      <div><b id="pa-done">0</b><span>पूर्ण धडे</span></div>
-      <div><b id="pa-stars">0</b><span>मिळालेले ★</span></div>
-    </div>
-    <button class="btn review" id="pa-review" hidden>🔁 आजची उजळणी · <span id="pa-review-n"></span></button>
-    <button class="btn go" id="pa-go">पुढे शिका: <span id="pa-go-l"></span></button>
-    <p class="hint">प्रत्येक अक्षर: पाहा-ऐका → गिरवा → ठिपक्यांवरून → आठवून लिहा → ओळखा. पूर्ण झालं की पुढचं उघडतं.</p>
-    <div id="pa-units"></div>
-  </section>
-
   <!-- शिका -->
-  <section id="tab-learn" class="tab" aria-label="शिका">
+  <section id="tab-learn" class="tab active" aria-label="शिका">
     <div class="seg" role="tablist">
       <button class="on" data-set="vowels" aria-selected="true">स्वर</button>
       <button data-set="consonants" aria-selected="false">व्यंजन</button>
       <button data-set="barakhadi" aria-selected="false">बाराखडी</button>
     </div>
+    <button class="nudge" id="nudge" hidden><span></span><b>सराव ›</b></button>
     <p class="hint" id="learn-hint">अक्षरावर टॅप करा: मोठं अक्षर, उच्चार आणि गिरवण्याचा सराव.</p>
     <div id="bk-pick" class="chips" hidden></div>
     <div id="grid" class="grid"></div>
@@ -49,6 +38,11 @@
 
   <!-- गिरवा -->
   <section id="tab-trace" class="tab" aria-label="गिरवा">
+    <div class="seg" id="tr-mode">
+      <button class="on" data-m="fade">फिकट अक्षर</button>
+      <button data-m="line">ठिपके</button>
+      <button data-m="mem">न पाहता</button>
+    </div>
     <div class="card trace-card">
       <div class="trace-head">
         <button class="icon" id="tr-prev" aria-label="मागचं अक्षर">‹</button>
@@ -56,11 +50,15 @@
         <button class="icon" id="tr-next" aria-label="पुढचं अक्षर">›</button>
       </div>
       <canvas id="pad" aria-label="इथे बोटाने अक्षर गिरवा"></canvas>
-      <div class="result" id="tr-result" aria-live="polite">फिकट अक्षरावरून बोट फिरवा, मग "तपासा" दाबा.</div>
-      <div class="row">
+      <div class="result" id="tr-result" aria-live="polite"></div>
+      <div class="row" id="tr-main">
         <button class="btn ghost" id="tr-clear">पुसा</button>
         <button class="btn ghost" id="tr-say">🔊 ऐका</button>
         <button class="btn" id="tr-check">तपासा</button>
+      </div>
+      <div class="row" id="tr-self" hidden>
+        <button class="btn bad" id="tr-no">✗ नाही आलं</button>
+        <button class="btn good" id="tr-yes">✓ बरोबर आलं</button>
       </div>
     </div>
   </section>
@@ -68,15 +66,57 @@
   <!-- खेळ -->
   <section id="tab-quiz" class="tab" aria-label="खेळ">
     <div class="stats">
-      <div><b id="st-streak">0</b><span>दिवसांची साखळी</span></div>
-      <div><b id="st-best">0</b><span>सर्वोत्तम गुण</span></div>
+      <div><b id="st-streak">0</b><span>दिवसांची साखळी 🔥</span></div>
+      <div><b id="st-stars">0</b><span>मिळालेले तारे ⭐</span></div>
     </div>
-    <div class="card quiz" id="quiz">
+    <div class="modes" id="q-modes">
+      <button class="mode main" data-g="mix"><span>🔁</span><b>अखंड सराव</b><em>चुकणारी अक्षरं जास्त वेळा येतात · हवं तितकं खेळा</em><small></small></button>
+      <button class="mode" data-g="look"><span>👁️</span><b>अक्षर ओळखा</b><em>१० प्रश्न</em><small></small></button>
+      <button class="mode" data-g="hear"><span>👂</span><b>ऐकून ओळखा</b><em>आवाज ऐकून मोडी अक्षर</em><small></small></button>
+      <button class="mode" data-g="word"><span>📖</span><b>शब्द वाचा</b><em>मोडीतले शब्द</em><small></small></button>
+      <button class="mode" data-g="race"><span>⏱️</span><b>६० सेकंद शर्यत</b><em>जितकी जमतील तितकी</em><small></small></button>
+    </div>
+    <div class="card quiz" id="quiz" hidden>
       <div class="q-top"><span id="q-count"></span><span id="q-score"></span></div>
       <div class="q-ask" id="q-ask"></div>
       <div class="q-big" id="q-big"></div>
+      <div class="q-fb" id="q-fb" hidden></div>
       <div class="opts" id="q-opts"></div>
-      <button class="btn" id="q-start">खेळ सुरू करा</button>
+      <button class="btn ghost" id="q-stop" hidden>थांबा</button>
+      <div id="q-end" hidden>
+        <p class="q-weak" id="q-weak"></p>
+        <div class="row">
+          <button class="btn ghost" id="q-back">दुसरा खेळ</button>
+          <button class="btn" id="q-again">पुन्हा खेळा</button>
+        </div>
+        <button class="btn ghost wide" id="q-practice">🔁 चुकलेल्यांचा सराव</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- प्रगती -->
+  <section id="tab-prog" class="tab" aria-label="प्रगती">
+    <div class="card pg-top">
+      <div class="ring" id="ring"><span id="ring-n">0%</span></div>
+      <div class="pg-nums">
+        <div><b id="pg-learned">0</b><span>अक्षरं शिकलात</span></div>
+        <div><b id="pg-streak">0</b><span>दिवसांची साखळी 🔥</span></div>
+        <div><b id="pg-stars">0</b><span>तारे ⭐</span></div>
+        <div><b id="pg-games">0</b><span>खेळ खेळलात</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">गेले ७ दिवस</div>
+      <div class="week" id="pg-week"></div>
+    </div>
+    <div class="card">
+      <div class="lbl">सारखी चुकणारी अक्षरं (टॅप करा: गिरवा)</div>
+      <div id="pg-weak"></div>
+      <button class="btn wide" id="pg-practice" hidden>🔁 यांचा सराव करा</button>
+    </div>
+    <div class="card">
+      <div class="lbl">सगळी अक्षरं · <span class="key done">शिकलं</span> <span class="key weak">सराव हवा</span> <span class="key">अजून नाही</span></div>
+      <div class="map" id="pg-map"></div>
     </div>
   </section>
 
@@ -109,6 +149,8 @@
     <button class="icon close" id="sh-close" aria-label="बंद करा">✕</button>
     <div class="sh-modi modi" id="sh-modi"></div>
     <div class="sh-deva" id="sh-deva"></div>
+    <div class="sh-word" id="sh-word"></div>
+    <div class="sh-conf" id="sh-conf"></div>
     <div class="row">
       <button class="btn ghost" id="sh-say">🔊 ऐका</button>
       <button class="btn" id="sh-trace">✍️ गिरवा</button>
@@ -116,41 +158,11 @@
   </div>
 </div>
 
-<!-- one lesson -->
-<div class="lesson" id="lesson" hidden>
-  <div class="ls-top">
-    <button class="icon close-l" id="ls-close" aria-label="धडा बंद करा">✕</button>
-    <div class="lbar"><i id="ls-bar"></i></div>
-  </div>
-  <div class="ls-body">
-    <h2 id="ls-title"></h2>
-    <div id="ls-ask" class="ls-ask" hidden><div id="ls-q"></div><div id="ls-qbig" class="q-big"></div></div>
-    <div id="ls-show" class="ls-show" hidden>
-      <div class="sh-modi modi" id="ls-smodi"></div>
-      <div class="sh-deva" id="ls-sdeva"></div>
-      <div class="ls-ex" id="ls-sex"></div>
-    </div>
-    <div id="ls-padw" class="ls-padw" hidden><canvas id="lpad" aria-label="इथे बोटाने लिहा"></canvas></div>
-    <div id="ls-opts" class="opts" hidden></div>
-    <div id="ls-done" class="ls-done" hidden>
-      <div class="sh-modi" id="ls-dbig"></div>
-      <div class="ls-stars" id="ls-dstars"></div>
-      <p id="ls-dmsg"></p>
-    </div>
-    <div class="result" id="ls-res" aria-live="polite"></div>
-    <div class="row">
-      <button class="btn ghost" id="ls-a"></button>
-      <button class="btn ghost" id="ls-b"></button>
-      <button class="btn" id="ls-c"></button>
-    </div>
-  </div>
-</div>
-
 <nav class="bar">
-  <button class="on" data-tab="path"><span>🪜</span>धडे</button>
-  <button data-tab="learn"><span>📜</span>शिका</button>
+  <button class="on" data-tab="learn"><span>📜</span>शिका</button>
   <button data-tab="trace"><span>✍️</span>गिरवा</button>
   <button data-tab="quiz"><span>🎯</span>खेळ</button>
+  <button data-tab="prog"><span>📈</span>प्रगती</button>
   <button data-tab="convert"><span>🔄</span>रूपांतर</button>
 </nav>
 
